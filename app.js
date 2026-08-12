@@ -1350,8 +1350,12 @@
     const C = window.UR_CROSS[ck];
     if (tag) tag.textContent = `${C.prev} → ${C.cur} ｜ ${C.n} 人可比對`;
 
-    const uid = (state.growthId || '').trim();
+
+    const rawId = (state.growthId || '').trim();
+    const parsed = parseInt(rawId, 10);
+    const uid = (!isNaN(parsed) && parsed > 0) ? String(parsed) : rawId;
     if (!uid) { if (res) res.style.display = 'none'; setGrowthNote('', null); return; }
+
 
     const A = (window.UR_PLAYERS || {})[C.prev] || {};
     const B = (window.UR_PLAYERS || {})[C.cur] || {};
