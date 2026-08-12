@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NIKKE Union Raid 傷害分析與練度體檢儀</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&family=SF+Pro+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+ <div class="app-container">
+  <!-- Apple-Style Minimal Top Header -->
+  <header class="app-header">
+   <div class="header-brand">
+    <div class="logo-text">
+     <h1>NIKKE UNION RAID 傷害分析與練度體檢儀</h1>
+     <p>日服 (JP) 前 100 名公會實戰樣本 · v3 戰力段制</p>
+    </div>
+   </div>
+   <div class="header-meta">
+    <div class="period-picker">
+     <label class="period-label" for="periodSelect">公會戰期數</label>
+     <select id="periodSelect" class="input-control period-select"></select>
+    </div>
+    <div class="status-tag">
+     <span class="status-dot"></span>
+     <span id="dbRangeTag">DATABASE ONLINE</span>
+    </div>
+    <div class="preset-group">
+     <button class="btn-sm" id="btnClearInputs" title="清空所有輸入">清空輸入</button>
+    </div>
+   </div>
+  </header>
+
+  <!-- Global Synchro Level & Band Controller -->
+  <div class="level-bar-card">
+   <div class="level-label">
+    <span>同步器等級</span>
+    <span class="band-indicator" id="currentBandTag">741–760 段</span>
+   </div>
+   <div class="level-slider-wrap">
+    <input type="range" id="globalLevelSlider" class="slider-custom" min="301" max="1120" step="1" value="755">
+   </div>
+   <div class="level-input-box">
+    <button class="btn-step" id="btnLevelMinus">-5</button>
+    <input type="number" id="globalLevelInput" class="input-num" min="301" max="1120" value="755">
+    <button class="btn-step" id="btnLevelPlus">+5</button>
+   </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+   <button class="tab-btn active" data-tab="multi">
+    <span>五屬性綜合體檢表</span>
+   </button>
+   <button class="tab-btn" data-tab="single">
+    <span>單刀深度診斷與隊伍維度</span>
+   </button>
+   <button class="tab-btn" data-tab="growth">
+    <span>跨期成長追蹤</span>
+   </button>
+   <button class="tab-btn" data-tab="docs">
+    <span>規格與測資驗證</span>
+   </button>
+  </nav>
+
+  <!-- View 1: 5-Element Diagnostic Matrix -->
+  <section id="viewMulti" class="tab-view active">
+   <div class="grid-2col">
+    <!-- Left: Inputs -->
+    <div class="card">
+     <div class="card-header">
+      <h2 class="card-title">五屬性單刀傷害輸入</h2>
+      <span style="font-size: 12px; color: var(--text-secondary);">請輸入本期各屬性最高有效單刀（基準：前 100 名公會）</span>
+     </div>
+
+     <div class="form-group">
+      <label class="form-label" for="input_multi_Electric">
+       <span class="elem-badge Electric">電擊 (Electric)</span>
+      </label>
+      <div class="input-unit-wrap">
+       <input type="text" id="input_multi_Electric" class="input-control" placeholder="例: 35B、350億">
+       <div class="input-preview" id="preview_multi_Electric">-</div>
+      </div>
+      <div class="dmg-note" id="note_multi_Electric" style="display: none;"></div>
+     </div>
+
+     <div class="form-group">
+      <label class="form-label" for="input_multi_Fire">
+       <span class="elem-badge Fire">燃燒 (Fire)</span>
+      </label>
+      <div class="input-unit-wrap">
+       <input type="text" id="input_multi_Fire" class="input-control" placeholder="例: 35B、350億">
+       <div class="input-preview" id="preview_multi_Fire">-</div>
+      </div>
+      <div class="dmg-note" id="note_multi_Fire" style="display: none;"></div>
+     </div>
+
+     <div class="form-group">
+      <label class="form-label" for="input_multi_Water">
+       <span class="elem-badge Water">水冷 (Water)</span>
+      </label>
+      <div class="input-unit-wrap">
+       <input type="text" id="input_multi_Water" class="input-control" placeholder="例: 36B、360億">
+       <div class="input-preview" id="preview_multi_Water">-</div>
+      </div>
+      <div class="dmg-note" id="note_multi_Water" style="display: none;"></div>
+     </div>
+
+     <div class="form-group">
+      <label class="form-label" for="input_multi_Wind">
+       <span class="elem-badge Wind">風壓 (Wind)</span>
+      </label>
+      <div class="input-unit-wrap">
+       <input type="text" id="input_multi_Wind" class="input-control" placeholder="例: 45B、450億">
+       <div class="input-preview" id="preview_multi_Wind">-</div>
+      </div>
+      <div class="dmg-note" id="note_multi_Wind" style="display: none;"></div>
+     </div>
+
+     <div class="form-group">
+      <label class="form-label" for="input_multi_Iron">
+       <span class="elem-badge Iron">鐵甲 (Iron)</span>
+      </label>
+      <div class="input-unit-wrap">
+       <input type="text" id="input_multi_Iron" class="input-control" placeholder="例: 60B、600億">
+       <div class="input-preview" id="preview_multi_Iron">-</div>
+      </div>
+      <div class="dmg-note" id="note_multi_Iron" style="display: none;"></div>
+     </div>
+
+     <div style="margin-top: 16px; display: flex; gap: 8px;">
+      <button class="btn-primary" id="btnCopyReport" style="flex: 1;">複製 Markdown 體檢報告</button>
+     </div>
+    </div>
+
+    <!-- Right: Matrix Table & Radar -->
+    <div class="card">
+     <div class="card-header">
+      <h2 class="card-title">五維戰力段體檢矩陣</h2>
+      <span style="font-size: 12px; color: var(--text-secondary);">以戰力段中位數為 1.0 基準</span>
+     </div>
+
+     <div class="table-responsive">
+      <table class="report-table">
+       <thead>
+        <tr>
+         <th class="align-left">屬性</th>
+         <th class="align-right">單刀傷害</th>
+         <th class="align-right">該段中位</th>
+         <th class="align-center">擊敗玩家</th>
+         <th class="align-right">等效戰力段</th>
+         <th class="align-center">段差</th>
+        </tr>
+       </thead>
+       <tbody id="multiResultsBody">
+        <!-- Generated by JS -->
+       </tbody>
+      </table>
+     </div>
+
+     <!-- Radar Chart Section -->
+     <div class="radar-container" style="margin-top: 24px;">
+      <canvas id="radarCanvas"></canvas>
+     </div>
+
+     <!-- Diagnostic Summary Text -->
+     <div class="verdict-banner" id="multiVerdictText">
+      <h4>五屬性綜合練度診斷</h4>
+      <p>請在左側填入各屬性傷害，系統將即時生成戰力段雷達圖與體檢報告。</p>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- View 2: Single Element Deep Dive -->
+  <section id="viewSingle" class="tab-view" style="display: none;">
+   <div class="grid-2col">
+    <!-- Left: Element & Damage Input -->
+    <div class="card">
+     <div class="card-header">
+      <h2 class="card-title">單刀屬性與配隊設定</h2>
+     </div>
+
+     <!-- Scope Segmented Control (全體大盤 vs 同隊伍維度) -->
+     <div class="scope-toggle-wrap">
+      <button class="scope-btn active" id="btnScopeGlobal">
+       <span>跟全體比（總體實力）</span>
+      </button>
+      <button class="scope-btn" id="btnScopeTeam">
+       <span>跟同隊比（練度效率）</span>
+      </button>
+     </div>
+
+     <!-- Element Switcher -->
+     <div class="form-group">
+      <label class="form-label">選擇 BOSS 弱點屬性</label>
+      <div class="elem-switcher">
+       <button class="elem-btn Electric" data-elem="Electric">電擊</button>
+       <button class="elem-btn Fire" data-elem="Fire">燃燒</button>
+       <button class="elem-btn Water active" data-elem="Water">水冷</button>
+       <button class="elem-btn Wind" data-elem="Wind">風壓</button>
+       <button class="elem-btn Iron" data-elem="Iron">鐵甲</button>
+      </div>
+     </div>
+
+     <!-- Team Selection Card List (卡片為主) -->
+     <div class="form-group" id="teamSelectionGroup">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+        <label class="form-label" style="margin-bottom: 0;">選擇實戰隊伍組合</label>
+        <span id="teamListOrderHint" style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">依該戰力段中位降序</span>
+      </div>
+      <div id="teamCardsList" class="team-cards-list">
+        <!-- Rendered via JS -->
+      </div>
+     </div>
+
+     <!-- Custom Roster Checkbox Selector Accordion (勾選為輔) -->
+     <div class="custom-roster-accordion">
+       <button id="btnToggleCustomRoster" class="accordion-toggle-btn">
+         <span>都不在清單中？自己勾選角色</span>
+         <span id="customRosterChevron">▾</span>
+       </button>
+       <div id="customRosterPanel" class="accordion-panel" style="display: none;">
+         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+           <span style="font-size: 12px; color: var(--text-secondary);">勾選 5 位常用主力角色：</span>
+           <span id="rosterSelectedCountTag" class="badge-tag">已選 0/5</span>
+         </div>
+         <div id="rosterGrid" class="roster-grid">
+           <!-- Populated via JS -->
+         </div>
+         <div class="roster-panel-footer">
+           <span style="font-size: 12px; color: var(--text-secondary);">
+             目前組合樣本數：<strong id="customRosterN" class="tnum">-</strong>
+           </span>
+         </div>
+       </div>
+     </div>
+
+     <!-- Hit Index Select -->
+     <div class="form-group" style="margin-top: 16px;">
+      <label class="form-label" for="singleHitIndex">出刀順序 (刀序維度)</label>
+      <select id="singleHitIndex" class="input-control">
+       <option value="all">不限刀序 (全樣本基準)</option>
+       <option value="1">第 1 刀 (主力最強隊伍)</option>
+       <option value="2">第 2 刀 (次強主力陣容)</option>
+       <option value="3">第 3 刀 (收尾 / 雜牌補刀)</option>
+      </select>
+     </div>
+
+     <!-- Damage Input -->
+     <div class="form-group">
+      <label class="form-label" for="singleDamageInput">輸入單刀傷害值</label>
+      <div class="input-unit-wrap">
+       <input type="text" id="singleDamageInput" class="input-control" value="36B">
+       <div class="input-preview" id="singleDmgPreview">36.00 B</div>
+      </div>
+      <div class="dmg-note" id="singleDmgNote" style="display: none;"></div>
+     </div>
+
+     <!-- Is Kill Checkbox -->
+     <div class="form-group" style="margin-top: 10px;">
+      <label class="checkbox-label">
+       <input type="checkbox" id="singleIsKill">
+       <span>此刀為擊殺刀 (BOSS 於戰鬥中陣亡，輸出被截斷)</span>
+      </label>
+     </div>
+    </div>
+
+    <!-- Right: Single Diagnostic Dashboard -->
+    <div class="card">
+     <div class="card-header">
+      <h2 class="card-title">戰力段常模診斷儀</h2>
+      <div class="badge-info" id="badgeSampleInfo">基準：741–760 段 ｜ n = 298</div>
+     </div>
+
+     <!-- Fallback & Tier Status Banner -->
+     <div id="teamTierBanner" class="tier-banner" style="display: none;">
+       <span class="tier-banner-icon">ℹ️</span>
+       <span id="teamTierText" class="tier-banner-text"></span>
+     </div>
+
+     <!-- Kill Warning -->
+     <div id="killWarningBox" class="alert-banner warning" style="display: none;">
+      <h4>⚠️ 擊殺刀提示</h4>
+      <p>由於 BOSS 提早陣亡，傷害已被提前截斷，無法真實反映團隊總輸出。系統已自動排除此刀進行統計比較。</p>
+     </div>
+
+     <div id="heroStatsContainer">
+      <!-- 3 Hero Cards -->
+      <div class="stat-cards-grid">
+       <div class="stat-card">
+        <div class="stat-card-title">戰力段擊敗玩家 (百分位)</div>
+        <div class="stat-card-val" id="valPercentile" style="color: var(--accent-blue);">-</div>
+        <div class="stat-card-sub" id="subtextPercentile">同段 298 人中贏過 238 人</div>
+       </div>
+
+       <div class="stat-card">
+        <div class="stat-card-title">等效戰力段 (Equivalent Band)</div>
+        <div class="stat-card-val" id="valEqLevel" style="color: var(--accent-green);">-</div>
+        <div class="stat-card-sub" id="subtextEqLevel">相當於 761–780 段中位（領先 +1 段）</div>
+       </div>
+
+       <div class="stat-card">
+        <div class="stat-card-title">該段實戰中位傷害 (p50)</div>
+        <div class="stat-card-val" id="valMedian" style="color: var(--accent-amber);">-</div>
+        <div class="stat-card-sub">同戰力段 50% 玩家標準線</div>
+       </div>
+      </div>
+
+      <!-- Distribution Bell Curve -->
+      <div class="chart-section" style="margin-top: 24px;">
+       <div class="chart-header">
+        <h3 style="font-size: 14px; font-weight: 600; color: var(--text-primary);">實戰傷害分布與常模曲線 (Distribution Curve)</h3>
+       </div>
+       <div class="chart-canvas-wrap">
+        <canvas id="distCanvas"></canvas>
+       </div>
+      </div>
+
+      <!-- Quantile Breakdown Pills -->
+      <div class="quantiles-grid">
+       <div class="q-pill">
+        <div class="q-pill-label">p10 (前 90%)</div>
+        <div class="q-pill-val" id="pill_p10">-</div>
+       </div>
+       <div class="q-pill">
+        <div class="q-pill-label">p25 (前 75%)</div>
+        <div class="q-pill-val" id="pill_p25">-</div>
+       </div>
+       <div class="q-pill">
+        <div class="q-pill-label">p50 (中位數)</div>
+        <div class="q-pill-val" id="pill_p50" style="color: var(--accent-amber);">-</div>
+       </div>
+       <div class="q-pill">
+        <div class="q-pill-label">p75 (前 25%)</div>
+        <div class="q-pill-val" id="pill_p75">-</div>
+       </div>
+       <div class="q-pill">
+        <div class="q-pill-label">p90 (前 10%)</div>
+        <div class="q-pill-val" id="pill_p90" style="color: var(--accent-blue);">-</div>
+       </div>
+      </div>
+
+      <!-- Team Switch Recommendations Box (換隊建議) -->
+      <div id="teamSwitchBox" class="team-switch-box" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <h4 style="font-size: 13px; font-weight: 600; color: var(--text-primary);">換隊建議（以核心四人為基礎比較自由位）</h4>
+          <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">同段實戰中位排行</span>
+        </div>
+        <p id="teamSwitchDesc" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">
+          您的核心四人為：<code id="textCore4Key">-</code>
+        </p>
+        <div class="table-responsive"><table class="team-switch-table">
+          <thead>
+            <tr>
+              <th class="align-left">自由位 (Flex Unit)</th>
+              <th class="align-right">樣本數 n</th>
+              <th class="align-right">同段中位傷害</th>
+              <th class="align-right">中位差距</th>
+            </tr>
+          </thead>
+          <tbody id="teamSwitchTableBody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table></div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- View 3: Specifications & Verification Suite -->
+  <!-- View 3: 跨期成長追蹤 -->
+  <section id="viewGrowth" class="tab-view" style="display: none;">
+   <div class="card">
+    <div class="card-header">
+     <h2 class="card-title">跨期成長追蹤</h2>
+     <div class="badge-info" id="growthScopeTag">-</div>
+    </div>
+
+    <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:14px;">
+     輸入你的玩家 ID，自動比對兩期的實戰紀錄。傷害不能跨期直接比（每期王不同），
+     所以這裡比的是<strong>同戰力段內的百分位</strong> —— 名次會自動抵消王的難度差異。
+     比較對象為<strong>前 100 名公會的玩家</strong>，不含全服後段公會。
+    </p>
+
+    <div class="form-group" style="max-width:420px;">
+     <label class="form-label" for="growthPlayerId">玩家 ID</label>
+     <div class="input-unit-wrap">
+      <input type="text" id="growthPlayerId" class="input-control" placeholder="例如 71591648" inputmode="numeric">
+      <button class="btn-primary" id="btnGrowthLookup" style="flex:0 0 auto;">查詢</button>
+     </div>
+     <div class="dmg-note" id="growthNote" style="display:none;"></div>
+    </div>
+
+    <div id="growthResult" style="display:none;">
+     <div class="stat-cards-grid" style="margin-top:8px;">
+      <div class="stat-card">
+       <div class="stat-card-title">同段百分位變化</div>
+       <div class="stat-card-val" id="growthPctDelta">-</div>
+       <div class="stat-card-sub" id="growthPctSub">-</div>
+      </div>
+      <div class="stat-card">
+       <div class="stat-card-title">同步器等級成長</div>
+       <div class="stat-card-val" id="growthLvGain">-</div>
+       <div class="stat-card-sub" id="growthLvSub">-</div>
+      </div>
+      <div class="stat-card">
+       <div class="stat-card-title">在所有玩家中的成長排名</div>
+       <div class="stat-card-val" id="growthRank">-</div>
+       <div class="stat-card-sub" id="growthRankSub">-</div>
+      </div>
+     </div>
+
+     <div class="alert-banner warning" style="margin-top:16px;">
+      <h4>這是相對指標</h4>
+      <p>全體的百分位變化中位數必然接近 0。往上代表你的練度成長<strong>快過同儕</strong>，
+       不是「你變強了多少」—— 兩期都在進步時，名次仍可能持平。</p>
+     </div>
+
+     <div class="table-responsive" style="margin-top:16px;">
+      <table class="report-table">
+       <thead>
+        <tr>
+         <th class="align-left">期數</th>
+         <th class="align-right">同步器等級</th>
+         <th class="align-right">戰力段</th>
+         <th class="align-right">平均百分位</th>
+         <th class="align-left">各刀明細</th>
+        </tr>
+       </thead>
+       <tbody id="growthDetailBody"></tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section id="viewDocs" style="display: none;">
+   <div class="card">
+    <div class="card-header">
+     <h2 class="card-title">實作規格與自動化驗證矩陣 (v3 戰力段制)</h2>
+    </div>
+
+    <!-- v3 Test Suite -->
+    <div class="doc-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <h3 style="margin-bottom: 0;">1. v3 戰力段自動化驗證矩陣 (Test Cases BD1 ~ B2)</h3>
+        <button id="btnRunV3Tests" class="btn-sm" style="background: var(--accent-blue); color: #fff; border: none;">執行 v3 全套自動測試</button>
+      </div>
+      <p style="font-size: 12px; color: var(--text-secondary);">包含戰力段歸屬 (BD1)、跨段公平性 (BD2)、Tier 1~4 正常與併段 (T1, T2, F1)、等級超出防護 (F2, F3)、等效段不插值 (EB1)、隊伍退回全體 (TM1, TM2) 以及卡片動態段排序 (B1, B2)：</p>
+      <div class="table-responsive"><table class="test-suite-table" style="margin-top: 8px;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>測試說明</th>
+            <th>測試輸入</th>
+            <th>預期目標 (Expectation)</th>
+            <th>實測狀態</th>
+          </tr>
+        </thead>
+        <tbody id="v3TestSuiteTableBody">
+          <!-- Populated via JS -->
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="doc-section" style="margin-top: 24px;">
+     <h3>2. 核心架構決策 (Decision Summary)</h3>
+     <ul class="doc-list">
+      <li><strong>D4′ 戰力段制</strong>：以固定 20 級為一個戰力段 ($\text{band\_start} = \lfloor(\text{lv}-1)/20\rfloor \times 20 + 1$)，反映遊戲中 $x00 \to x01$ 的戰力斷崖提升。涵蓋 661–1000 級（17 段），超出範圍明確拒答不外推。</li>
+      <li><strong>D5′ 樣本不足併段</strong>：Tier 1 (本段 $n \ge 30$)；Tier 2/3 (併入 $\pm 1 / \pm 2$ 段) 於畫面明確標示「跨戰力層僅供參考」；Tier 4 仍不足時全體標示「樣本不足」，隊伍標示「退回全體基準」。</li>
+      <li><strong>D7′ 等效戰力段</strong>：輸出最高一個「中位數 $\le$ 使用者傷害」的戰力段，不做連續等級插值，如實呈現「你在 741–760 段，打 45B $\to$ 相當於 821–840 段中位水準（領先 +4 段）」。</li>
+     </ul>
+    </div>
+   </div>
+  </section>
+
+ </div>
+
+ <!-- App Scripts -->
+ <script src="data_multi.js"></script>
+ <script src="app.js"></script>
+</body>
+</html>
